@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<!-- [HTML2EXE Studio v2.0 - Blindagem Automática de Scripts] -->
+<script>
+(function() {
+  window.onerror = function(msg, url, line) {
+    if (window.console && console.warn) console.warn('[Desktop Runtime Guard]', msg, 'Linha:', line);
+    return true;
+  };
+  window.addEventListener('unhandledrejection', function(e) {
+    if (window.console && console.warn) console.warn('[Promise Guard]', e.reason);
+    e.preventDefault();
+  });
+
+  if (typeof window.require === 'function' && !window.__nodeRequire) {
+    window.__nodeRequire = window.require;
+    try { window.require = undefined; } catch (e) {}
+  }
+  if (typeof window.module !== 'undefined' && !window.__nodeModule) {
+    window.__nodeModule = window.module;
+    try { window.module = undefined; } catch (e) {}
+  }
+
+  try {
+    var __t = '__storage_test__';
+    window.localStorage.setItem(__t, __t);
+    window.localStorage.removeItem(__t);
+  } catch (e) {
+    var __memStore = {};
+    Object.defineProperty(window, 'localStorage', {
+      value: {
+        getItem: function(k) { return Object.prototype.hasOwnProperty.call(__memStore, k) ? __memStore[k] : null; },
+        setItem: function(k, v) { __memStore[k] = String(v); },
+        removeItem: function(k) { delete __memStore[k]; },
+        clear: function() { __memStore = {}; }
+      }
+    });
+  }
+
+  if (!window.crypto) window.crypto = {};
+  if (!window.crypto.subtle) {
+    function sha256Fallback(ascii) {
+      function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+      var mathPow = Math.pow, maxWord = mathPow(2, 32), i, j;
+      var words = [], asciiBitLength = ascii.length * 8;
+      var hash = [], k = [], primeCounter = 0, isComposite = {};
+      for (var candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += '\x80';
+      while (ascii.length % 64 - 56) ascii += '\x00';
+      for (i = 0; i < ascii.length; i++) {
+        j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = ((asciiBitLength / maxWord) | 0);
+      words[words.length] = (asciiBitLength);
+      for (j = 0; j < words.length;) {
+        var w = words.slice(j, j += 16), oldHash = hash;
+        hash = hash.slice(0, 8);
+        for (i = 0; i < 64; i++) {
+          var w15 = w[i - 15], w2 = w[i - 2];
+          var a = hash[0], e = hash[4];
+          var temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
+            (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+          var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash = [(temp1 + temp2) | 0].concat(hash);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      var bytes = new Uint8Array(32);
+      for (i = 0; i < 8; i++) {
+        bytes[i * 4] = (hash[i] >>> 24) & 0xff;
+        bytes[i * 4 + 1] = (hash[i] >>> 16) & 0xff;
+        bytes[i * 4 + 2] = (hash[i] >>> 8) & 0xff;
+        bytes[i * 4 + 3] = hash[i] & 0xff;
+      }
+      return bytes.buffer;
+    }
+    window.crypto.subtle = {
+      digest: function(algo, data) {
+        return new Promise(function(resolve) {
+          var str = '';
+          var arr = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer || data);
+          for (var i = 0; i < arr.length; i++) str += String.fromCharCode(arr[i]);
+          resolve(sha256Fallback(str));
+        });
+      }
+    };
+  }
+
+  if (!navigator.clipboard) {
+    navigator.clipboard = {
+      writeText: function(text) {
+        return new Promise(function(resolve, reject) {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            resolve();
+          } catch (err) { reject(err); }
+        });
+      }
+    };
+  }
+})();
+</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GastroFicha — Fichas Técnicas Culinárias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-sheet { box-shadow: none !important; border: none !important; margin: 0 !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-slate-800 font-sans min-h-screen flex flex-col">
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 hidden"></div>
+
+  <!-- Confirm / Profile / Database Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center p-4"></div>
+
+  <!-- Firebase SDK (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DO APP GASTROFICHA E BANCO DE DADOS FIREBASE
+    // =========================================================================
+    const APP_CONFIG = {
+      appName: 'GastroFicha',
+      companyName: 'Samuel Cruz',
+      documentId: '117.249.626-98',
+      contactEmail: 'samucruzvk@gmail.com',
+      cityState: 'Brasília / DF'
+    };
+
+    const HARDCODED_FIREBASE_CONFIG = {
+      apiKey: "SUA_API_KEY",
+      authDomain: "seu-projeto.firebaseapp.com",
+      projectId: "seu-projeto",
+      storageBucket: "seu-projeto.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:0000000000000000"
+    };
+
+    const USERS_STORAGE_KEY = 'gastroficha_users_v1';
+    const SESSION_STORAGE_KEY = 'gastroficha_session_v1';
+    const FB_CONFIG_STORAGE_KEY = 'gastroficha_firebase_config_v1';
+
+    let db = null;
+    let isCloudActive = false;
+    let cloudErrorBanner = '';
+    let recipesUnsubscribe = null;
+
+    const INITIAL_DEMO_RECIPES = [
+      {
+        id: 'demo-1',
+        name: 'Risoto de Cogumelos Frescos',
+        category: 'Prato Principal',
+        photoUrl: 'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=900&q=80',
+        yieldAmount: 4,
+        yieldUnit: 'porções',
+        prepTime: 35,
+        items: [
+          { name: 'Arroz Arbóreo', netQty: 320, unit: 'g', correctionFactor: 1.00, unitCost: 0.026 },
+          { name: 'Cogumelos Frescos', netQty: 300, unit: 'g', correctionFactor: 1.15, unitCost: 0.042 },
+          { name: 'Caldo de Legumes', netQty: 1200, unit: 'ml', correctionFactor: 1.00, unitCost: 0.004 },
+          { name: 'Vinho Branco Seco', netQty: 100, unit: 'ml', correctionFactor: 1.00, unitCost: 0.045 },
+          { name: 'Cebola Branca', netQty: 80, unit: 'g', correctionFactor: 1.18, unitCost: 0.006 },
+          { name: 'Queijo Parmesão', netQty: 100, unit: 'g', correctionFactor: 1.00, unitCost: 0.085 },
+          { name: 'Manteiga sem Sal', netQty: 60, unit: 'g', correctionFactor: 1.00, unitCost: 0.064 }
+        ],
+        instructions:
+          '1. Limpe e fatie os cogumelos (FC 1.15), salteie em fogo alto e reserve.\n' +
+          '2. Refogue a cebola na manteiga, adicione o arroz e toste por 2 minutos.\n' +
+          '3. Deglaceie com vinho branco e vá adicionando caldo quente aos poucos por 17 min.\n' +
+          '4. Finalize fora do fogo com cogumelos, manteiga gelada e parmesão.',
+        notes: 'Servir imediatamente em prato aquecido.'
+      }
+    ];
+
+    const CATEGORIES = ['Prato Principal', 'Entrada', 'Sobremesa', 'Bebida', 'Confeitaria', 'Molhos/Bases'];
+    const UNITS = [
+      { value: 'g', label: 'Gramas (g)' },
+      { value: 'ml', label: 'Mililitros (ml)' },
+      { value: 'un', label: 'Unidades (un)' },
+      { value: 'kg', label: 'Quilogramas (kg)' },
+      { value: 'L', label: 'Litros (L)' }
+    ];
+
+    // =========================================================================
+    // ESTADO GLOBAL
+    // =========================================================================
+    let state = {
+      currentUser: null,
+      authMode: 'login',
+      authError: '',
+      authLoading: false,
+      recipes: [],
+      lastSavedAt: null,
+      activeView: 'list', // 'list' | 'editor' | 'detail' | 'calculator' | 'online_search'
+      selectedRecipeId: null,
+      editingRecipeId: null,
+      searchQuery: '',
+      categoryFilter: 'Todas',
+      detailTargetYield: 4,
+      calcRecipeId: null,
+      calcPeopleCount: 10,
+      onlineSearch: {
+        query: '',
+        loading: false,
+        results: [],
+        searched: false,
+        error: '',
+        previewMeal: null
+      },
+      editorDraft: {
+        name: '',
+        category: CATEGORIES[0],
+        photoUrl: '',
+        yieldAmount: 4,
+        yieldUnit: 'porções',
+        prepTime: 30,
+        items: [],
+        instructions: '',
+        notes: '',
+        error: ''
+      }
+    };
+
+    // =========================================================================
+    // CONEXÃO E GERENCIAMENTO DO BANCO DE DADOS FIREBASE (BLINDADO)
+    // =========================================================================
+    function getActiveFirebaseConfig() {
+      try {
+        const saved = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey && parsed.projectId && !String(parsed.apiKey).includes('...')) {
+            return parsed;
+          }
+        }
+      } catch {}
+
+      if (
+        HARDCODED_FIREBASE_CONFIG.apiKey &&
+        HARDCODED_FIREBASE_CONFIG.apiKey !== "SUA_API_KEY" &&
+        !HARDCODED_FIREBASE_CONFIG.projectId.includes("seu-projeto")
+      ) {
+        return HARDCODED_FIREBASE_CONFIG;
+      }
+      return null;
+    }
+
+    function initFirebaseConnection() {
+      const cfg = getActiveFirebaseConfig();
+      if (cfg && typeof firebase !== 'undefined') {
+        try {
+          let app;
+          if (firebase.apps.length === 0) {
+            app = firebase.initializeApp(cfg);
+          } else {
+            app = firebase.app();
+            if (app.options && app.options.projectId !== cfg.projectId) {
+              app = firebase.initializeApp(cfg, 'gastroficha-' + Date.now());
+            }
+          }
+          db = app.firestore();
+          isCloudActive = true;
+          cloudErrorBanner = '';
+          return true;
+        } catch (err) {
+          console.error('Erro ao iniciar Firebase:', err);
+          cloudErrorBanner = 'Falha ao iniciar SDK Firebase. Operando em Modo Local.';
+        }
+      }
+      db = null;
+      isCloudActive = false;
+      return false;
+    }
+
+    function withTimeout(promise, ms = 5000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT_FIREBASE')), ms))
+      ]);
+    }
+
+    function getUserDocId(email) {
+      return normalizeLogin(email).replace(/[^a-z0-9@._-]/g, '_');
+    }
+
+    function subscribeUserRecipes(user) {
+      if (recipesUnsubscribe) {
+        recipesUnsubscribe();
+        recipesUnsubscribe = null;
+      }
+
+      if (!user) return;
+
+      // Carrega imediatamente do cache local para o app nunca ficar vazio ou travado
+      state.recipes = loadLocalRecipesForUser(user);
+      state.calcRecipeId = state.recipes[0]?.id || null;
+
+      if (!isCloudActive || !db) {
+        return;
+      }
+
+      const userDocId = getUserDocId(user.email);
+      const colRef = db.collection('usuarios').doc(userDocId).collection('receitas');
+
+      recipesUnsubscribe = colRef.onSnapshot(
+        async (snapshot) => {
+          cloudErrorBanner = '';
+          const list = [];
+          snapshot.forEach((doc) => {
+            list.push({ id: doc.id, ...doc.data() });
+          });
+
+          if (list.length === 0 && !localStorage.getItem(getUserInitKey(user))) {
+            localStorage.setItem(getUserInitKey(user), 'true');
+            const demo = JSON.parse(JSON.stringify(INITIAL_DEMO_RECIPES[0]));
+            delete demo.id;
+            try {
+              await colRef.add({
+                ...demo,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              });
+            } catch (e) {
+              console.warn('Não foi possível gravar receita exemplo na nuvem:', e);
+            }
+            return;
+          }
+
+          if (list.length > 0) {
+            list.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            state.recipes = list;
+            persistRecipesForCurrentUser();
+          }
+
+          if (!state.calcRecipeId && state.recipes.length > 0) {
+            state.calcRecipeId = state.recipes[0].id;
+          }
+          const now = new Date();
+          state.lastSavedAt = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          render();
+        },
+        (err) => {
+          console.error('Erro Firestore onSnapshot:', err);
+          if (err && err.code === 'permission-denied') {
+            cloudErrorBanner = 'Permissão negada no Firestore. Ajuste as Regras do banco no Firebase Console (allow read, write: if true;).';
+          } else {
+            cloudErrorBanner = 'Sem resposta da nuvem Firebase. Suas fichas locais estão protegidas.';
+          }
+          render();
+        }
+      );
+    }
+
+    function parseFirebaseConfigText(raw) {
+      let text = String(raw || '').trim();
+      const braceStart = text.indexOf('{');
+      const braceEnd = text.lastIndexOf('}');
+      if (braceStart !== -1 && braceEnd !== -1 && braceEnd > braceStart) {
+        text = text.slice(braceStart, braceEnd + 1);
+      }
+
+      // Remove comentários de linha e bloco
+      text = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+
+      // Coloca aspas duplas nas chaves sem aspas e converte aspas simples em duplas
+      const jsonNormalized = text
+        .replace(/([{,]\s*)([a-zA-Z0-9_$]+)\s*:/g, '$1"$2":')
+        .replace(/:\s*'([^']*)'/g, ': "$1"')
+        .replace(/,\s*([}\]])/g, '$1');
+
+      const parsed = JSON.parse(jsonNormalized);
+      if (!parsed.apiKey || !parsed.projectId) {
+        throw new Error('Campos apiKey ou projectId ausentes.');
+      }
+      if (String(parsed.apiKey).includes('...') || String(parsed.projectId) === 'seu-projeto') {
+        throw new Error('Você colou o texto de exemplo. Cole as chaves reais do seu projeto Firebase.');
+      }
+      return parsed;
+    }
+
+    function openDatabaseModal() {
+      const current = getActiveFirebaseConfig();
+      const modal = document.getElementById('confirm-modal');
+      modal.innerHTML = `
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4 text-white shadow-2xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="text-base font-bold text-sky-400 flex items-center gap-2">
+              <i data-lucide="database" class="w-5 h-5"></i> Configurar Banco de Dados (Firebase Firestore)
+            </h3>
+            <button id="db-close-btn" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-slate-300 space-y-1.5 leading-relaxed">
+            <p><strong>Status atual:</strong> ${isCloudActive ? '<span class="text-emerald-400 font-bold">Conectado à Nuvem Firebase</span>' : '<span class="text-amber-400 font-bold">Modo Local (Navegador)</span>'}</p>
+            <p>Cole abaixo o objeto <code class="bg-slate-950 px-1.5 py-0.5 rounded text-sky-300">firebaseConfig</code> real obtido em <strong>Configurações do Projeto &gt; Seus aplicativos (Web)</strong> no Firebase Console.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Chaves firebaseConfig</label>
+            <textarea id="fb-config-textarea" rows="7" placeholder='Cole aqui o bloco { apiKey: "...", authDomain: "...", projectId: "...", ... } do Firebase' class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 font-mono text-xs text-sky-200 focus:outline-none focus:border-sky-500">${current ? escapeHtml(JSON.stringify(current, null, 2)) : ''}</textarea>
+          </div>
+
+          <div id="fb-config-err" class="hidden p-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <button type="button" id="db-disconnect-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30">
+              Usar Apenas Modo Local
+            </button>
+            <div class="flex gap-2">
+              <button type="button" id="db-cancel-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">
+                Cancelar
+              </button>
+              <button type="button" id="db-save-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">
+                Salvar e Conectar
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      document.getElementById('db-close-btn').onclick = close;
+      document.getElementById('db-cancel-btn').onclick = close;
+
+      document.getElementById('db-disconnect-btn').onclick = () => {
+        localStorage.removeItem(FB_CONFIG_STORAGE_KEY);
+        if (recipesUnsubscribe) {
+          recipesUnsubscribe();
+          recipesUnsubscribe = null;
+        }
+        isCloudActive = false;
+        cloudErrorBanner = '';
+        db = null;
+        if (state.currentUser) {
+          state.recipes = loadLocalRecipesForUser(state.currentUser);
+        }
+        close();
+        render();
+        showToast('Modo Local ativado.');
+      };
+
+      document.getElementById('db-save-btn').onclick = async () => {
+        const raw = document.getElementById('fb-config-textarea').value;
+        const errBox = document.getElementById('fb-config-err');
+        try {
+          const parsed = parseFirebaseConfigText(raw);
+          localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+          const ok = initFirebaseConnection();
+          if (!ok) throw new Error('Falha ao inicializar SDK do Firebase.');
+
+          if (state.currentUser && db) {
+            const userDocId = getUserDocId(state.currentUser.email);
+            const users = getUsers();
+            const localUser = users.find((u) => normalizeLogin(u.email) === normalizeLogin(state.currentUser.email));
+
+            await withTimeout(
+              db.collection('usuarios').doc(userDocId).set({
+                id: state.currentUser.id,
+                name: state.currentUser.name,
+                email: state.currentUser.email,
+                photoUrl: state.currentUser.photoUrl || '',
+                ...(localUser?.passwordHash ? { passwordHash: localUser.passwordHash } : {}),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true }),
+              5000
+            );
+
+            if (state.recipes.length > 0) {
+              const snap = await withTimeout(
+                db.collection('usuarios').doc(userDocId).collection('receitas').limit(1).get(),
+                5000
+              );
+              if (snap.empty) {
+                for (const r of state.recipes) {
+                  const { id, ...data } = r;
+                  await db.collection('usuarios').doc(userDocId).collection('receitas').add({
+                    ...data,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                  });
+                }
+              }
+            }
+            subscribeUserRecipes(state.currentUser);
+          }
+
+          close();
+          render();
+          showToast('Conectado ao Banco de Dados Firebase!');
+        } catch (err) {
+          errBox.textContent = err.message === 'TIMEOUT_FIREBASE'
+            ? 'Tempo esgotado ao conectar no Firestore. Verifique sua internet ou as Regras do banco.'
+            : (err.message || 'Configuração inválida. Cole o objeto { apiKey: "...", projectId: "..." } copiado do Firebase.');
+          errBox.classList.remove('hidden');
+        }
+      };
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS E CRIPTOGRAFIA DE SENHA (SHA-256)
+    // =========================================================================
+    function normalizeLogin(val) {
+      return String(val || '').trim().toLowerCase();
+    }
+
+    async function hashPassword(password) {
+      if (window.crypto && window.crypto.subtle) {
+        const msgBuffer = new TextEncoder().encode(password);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      return btoa(unescape(encodeURIComponent(password)));
+    }
+
+    function getUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+    }
+
+    async function ensureDemoAccount() {
+      const users = getUsers();
+      if (!users.some((u) => u.email === 'chef@demo.com')) {
+        const passwordHash = await hashPassword('123456');
+        users.push({
+          id: 'user-demo',
+          name: 'Chef Demonstração',
+          email: 'chef@demo.com',
+          photoUrl: '',
+          passwordHash,
+          createdAt: Date.now()
+        });
+        saveUsers(users);
+      }
+    }
+
+    function getUserRecipesKey(user) {
+      const keyId = normalizeLogin(user.email || user.id);
+      return `gastroficha_recipes_${keyId}`;
+    }
+
+    function getUserInitKey(user) {
+      const keyId = normalizeLogin(user.email || user.id);
+      return `gastroficha_init_${keyId}`;
+    }
+
+    function loadLocalRecipesForUser(user) {
+      const storageKey = getUserRecipesKey(user);
+      const initKey = getUserInitKey(user);
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw !== null) {
+          return JSON.parse(raw);
+        }
+        if (!localStorage.getItem(initKey)) {
+          const initial = JSON.parse(JSON.stringify(INITIAL_DEMO_RECIPES));
+          localStorage.setItem(storageKey, JSON.stringify(initial));
+          localStorage.setItem(initKey, 'true');
+          return initial;
+        }
+        return [];
+      } catch {
+        return [];
+      }
+    }
+
+    function persistRecipesForCurrentUser() {
+      if (!state.currentUser) return;
+      const storageKey = getUserRecipesKey(state.currentUser);
+      const initKey = getUserInitKey(state.currentUser);
+      localStorage.setItem(storageKey, JSON.stringify(state.recipes));
+      localStorage.setItem(initKey, 'true');
+      const now = new Date();
+      state.lastSavedAt = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatCurrency(value) {
+      return (Number(value) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatNumber(value, maxDecimals = 2) {
+      return (Number(value) || 0).toLocaleString('pt-BR', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: maxDecimals
+      });
+    }
+
+    function formatSmartQty(qty, unit) {
+      const val = Number(qty) || 0;
+      if (unit === 'g' && val >= 1000) {
+        return `${formatNumber(val / 1000, 3)} kg`;
+      }
+      if (unit === 'ml' && val >= 1000) {
+        return `${formatNumber(val / 1000, 3)} L`;
+      }
+      return `${formatNumber(val, 2)} ${unit}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function calculateRecipeData(recipe, customTargetYield = null) {
+      const baseYield = Math.max(0.1, Number(recipe?.yieldAmount) || 1);
+      const desiredYield =
+        customTargetYield !== null && customTargetYield !== undefined
+          ? Math.max(0.1, Number(customTargetYield) || baseYield)
+          : baseYield;
+
+      const scaleFactor = desiredYield / baseYield;
+      const rawItems = Array.isArray(recipe?.items) ? recipe.items : [];
+
+      let totalBaseCost = 0;
+      let totalScaledCost = 0;
+
+      const items = rawItems.map((item) => {
+        const netQty = Number(item.netQty) || 0;
+        const fc = Math.max(1, Number(item.correctionFactor) || 1);
+        const unitCost = Number(item.unitCost) || 0;
+
+        const baseGrossQty = netQty * fc;
+        const baseCost = baseGrossQty * unitCost;
+        const scaledNetQty = netQty * scaleFactor;
+        const scaledGrossQty = baseGrossQty * scaleFactor;
+        const scaledCost = baseCost * scaleFactor;
+
+        totalBaseCost += baseCost;
+        totalScaledCost += scaledCost;
+
+        return { ...item, fc, baseGrossQty, baseCost, scaledNetQty, scaledGrossQty, scaledCost };
+      });
+
+      return {
+        baseYield,
+        desiredYield,
+        scaleFactor,
+        items,
+        totalBaseCost,
+        totalScaledCost,
+        costPerUnit: totalBaseCost / baseYield
+      };
+    }
+
+    function showToast(message, type = 'success') {
+      const el = document.getElementById('toast-container');
+      const icon = type === 'error'
+        ? '<i data-lucide="alert-circle" class="w-5 h-5 text-rose-400"></i>'
+        : '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>';
+
+      el.innerHTML = `
+        <div class="flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border bg-slate-900 text-white border-slate-700">
+          ${icon}
+          <span class="text-sm font-medium">${escapeHtml(message)}</span>
+        </div>
+      `;
+      el.classList.remove('hidden');
+      lucide.createIcons();
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3500);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      modal.innerHTML = `
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200">
+          <h3 class="text-lg font-bold text-slate-900 mb-2">${escapeHtml(title)}</h3>
+          <p class="text-sm text-slate-600 mb-6">${escapeHtml(message)}</p>
+          <div class="flex justify-end gap-3">
+            <button id="modal-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-stone-100 hover:bg-stone-200">
+              Cancelar
+            </button>
+            <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700">
+              Confirmar
+            </button>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      document.getElementById('modal-cancel-btn').onclick = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      document.getElementById('modal-confirm-btn').onclick = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        onConfirm();
+      };
+    }
+
+    async function syncUserProfileToCloud(userObj) {
+      if (!isCloudActive || !db || !userObj) return;
+      try {
+        const userDocId = getUserDocId(userObj.email);
+        await withTimeout(db.collection('usuarios').doc(userDocId).set(userObj, { merge: true }), 4000);
+      } catch (err) {
+        console.warn('Sincronização de perfil adiada:', err);
+      }
+    }
+
+    function handleProfilePhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        state.currentUser.photoUrl = e.target.result;
+        const users = getUsers();
+        const u = users.find((x) => normalizeLogin(x.email) === normalizeLogin(state.currentUser.email));
+        if (u) {
+          u.photoUrl = e.target.result;
+          saveUsers(users);
+        }
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser));
+        await syncUserProfileToCloud({ photoUrl: e.target.result, email: state.currentUser.email });
+        openProfileModal();
+        render();
+        showToast('Foto de perfil atualizada com sucesso!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function removeProfilePhoto() {
+      state.currentUser.photoUrl = '';
+      const users = getUsers();
+      const u = users.find((x) => normalizeLogin(x.email) === normalizeLogin(state.currentUser.email));
+      if (u) {
+        u.photoUrl = '';
+        saveUsers(users);
+      }
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser));
+      await syncUserProfileToCloud({ photoUrl: '', email: state.currentUser.email });
+      openProfileModal();
+      render();
+      showToast('Foto de perfil removida.');
+    }
+
+    function openProfileModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.innerHTML = `
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-5 text-white shadow-2xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="text-base font-bold text-amber-400 flex items-center gap-2">
+              <i data-lucide="user-check" class="w-5 h-5"></i> Perfil do Usuário
+            </h3>
+            <button id="profile-close-btn" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="relative group">
+              ${state.currentUser.photoUrl ? `
+                <img src="${escapeHtml(state.currentUser.photoUrl)}" class="w-16 h-16 rounded-2xl object-cover border-2 border-amber-500 shadow-md" />
+              ` : `
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-md">
+                  <i data-lucide="chef-hat" class="w-8 h-8 text-white"></i>
+                </div>
+              `}
+              <label class="absolute inset-0 rounded-2xl bg-black/50 opacity-0 group-hover:opacity-100 transition cursor-pointer flex items-center justify-center text-white text-xs font-semibold" title="Enviar foto de perfil">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+                <input type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden" />
+              </label>
+            </div>
+            <div>
+              <h4 class="text-lg font-bold">${escapeHtml(state.currentUser.name)}</h4>
+              <p class="text-xs text-slate-400">${escapeHtml(state.currentUser.email)}</p>
+              <span class="inline-block mt-1 text-[11px] font-semibold ${isCloudActive ? 'text-sky-300 bg-sky-500/10 border-sky-500/20' : 'text-amber-400 bg-amber-500/10 border-amber-500/20'} px-2 py-0.5 rounded-full border">
+                ${isCloudActive ? 'Sincronizado na Nuvem' : 'Conta Local Ativa'}
+              </span>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2 text-xs">
+            <label class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold border border-slate-700 transition flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Escolher Foto de Perfil do Dispositivo</span>
+              <input type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden" />
+            </label>
+
+            <div class="flex justify-between p-3 rounded-xl bg-slate-800 border border-slate-700">
+              <span class="text-slate-400">Total de Fichas na Conta:</span>
+              <span class="font-bold text-amber-400">${state.recipes.length} receita(s)</span>
+            </div>
+
+            ${state.currentUser.photoUrl ? `
+              <button type="button" onclick="removeProfilePhoto()" class="w-full py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-semibold border border-rose-500/30 transition">
+                Remover foto de perfil
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button id="profile-ok-btn" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-500">Concluído</button>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      document.getElementById('profile-close-btn').onclick = close;
+      document.getElementById('profile-ok-btn').onclick = close;
+    }
+
+    function openLegalModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.innerHTML = `
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-4 text-slate-300 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="text-base font-bold text-white">Termos de Uso e Política de Privacidade — ${escapeHtml(APP_CONFIG.appName)}</h3>
+            <button id="legal-close-btn" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <div class="text-xs space-y-3 max-h-96 overflow-y-auto pr-2 leading-relaxed">
+            <p><strong>1. TITULARIDADE:</strong> Software ${escapeHtml(APP_CONFIG.appName)} desenvolvido por <strong>${escapeHtml(APP_CONFIG.companyName)}</strong> (CPF ${escapeHtml(APP_CONFIG.documentId)}) — ${escapeHtml(APP_CONFIG.cityState)}.</p>
+            <p><strong>2. ARMAZENAMENTO POR CONTA:</strong> Suas fichas técnicas são vinculadas ao seu login e gravadas localmente e no banco de dados Firebase Firestore com proteção de senha por hash SHA-256.</p>
+            <p><strong>3. PRIVACIDADE (LGPD):</strong> Nenhum dado pessoal ou receita é compartilhado com terceiros. Você possui controle total para exportar, editar ou excluir suas informações.</p>
+            <p><strong>4. CONTATO:</strong> ${escapeHtml(APP_CONFIG.contactEmail)}</p>
+          </div>
+          <div class="flex justify-end">
+            <button id="legal-ok-btn" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-500">Fechar</button>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      document.getElementById('legal-close-btn').onclick = close;
+      document.getElementById('legal-ok-btn').onclick = close;
+    }
+
+    // =========================================================================
+    // AÇÕES DE AUTENTICAÇÃO (HÍBRIDA: FIRESTORE + FALLBACK LOCAL SEGURO)
+    // =========================================================================
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      if (state.authLoading) return;
+
+      state.authError = '';
+      const email = normalizeLogin(document.getElementById('auth-email').value);
+      const password = document.getElementById('auth-password').value;
+      const nameInput = state.authMode === 'register' ? (document.getElementById('auth-name')?.value || '').trim() : '';
+
+      if (!email || !password) {
+        state.authError = 'Preencha todos os campos obrigatórios.';
+        render();
+        return;
+      }
+
+      state.authLoading = true;
+      render();
+
+      try {
+        const users = getUsers();
+        const passwordHash = await hashPassword(password);
+
+        if (state.authMode === 'register') {
+          if (!nameInput) {
+            state.authError = 'Informe seu nome ou nome do estabelecimento.';
+            return;
+          }
+          if (password.length < 4) {
+            state.authError = 'A senha deve ter pelo menos 4 caracteres.';
+            return;
+          }
+
+          if (users.some((u) => normalizeLogin(u.email) === email)) {
+            state.authError = 'Este e-mail/usuário já está cadastrado localmente. Use a aba de Login.';
+            return;
+          }
+
+          const newUser = {
+            id: 'user-' + Date.now(),
+            name: nameInput,
+            email,
+            photoUrl: '',
+            passwordHash,
+            createdAt: Date.now()
+          };
+
+          if (isCloudActive && db) {
+            try {
+              const userDocId = getUserDocId(email);
+              const existingSnap = await withTimeout(db.collection('usuarios').doc(userDocId).get(), 4500);
+              if (existingSnap.exists) {
+                state.authError = 'Este e-mail/usuário já está cadastrado no banco de dados.';
+                return;
+              }
+              await withTimeout(
+                db.collection('usuarios').doc(userDocId).set({
+                  id: newUser.id,
+                  name: newUser.name,
+                  email: newUser.email,
+                  photoUrl: '',
+                  passwordHash,
+                  createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                }),
+                4500
+              );
+            } catch (err) {
+              console.warn('Cadastro na nuvem falhou, salvando localmente:', err);
+              cloudErrorBanner = 'Conta salva localmente (verifique as regras de escrita do Firestore).';
+            }
+          }
+
+          users.push(newUser);
+          saveUsers(users);
+
+          state.currentUser = { id: newUser.id, name: newUser.name, email: newUser.email, photoUrl: '' };
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser));
+          subscribeUserRecipes(state.currentUser);
+          state.activeView = 'list';
+          showToast(`Conta criada com sucesso! Bem-vindo(a), ${newUser.name}.`);
+        } else {
+          let found = null;
+          let cloudChecked = false;
+
+          if (isCloudActive && db) {
+            try {
+              const userDocId = getUserDocId(email);
+              const snap = await withTimeout(db.collection('usuarios').doc(userDocId).get(), 4500);
+              cloudChecked = true;
+              if (snap.exists) {
+                const data = snap.data();
+                if (data.passwordHash === passwordHash) {
+                  found = { id: data.id || userDocId, name: data.name, email: data.email, photoUrl: data.photoUrl || '' };
+                  // Garante espelho local para futuros logins offline
+                  if (!users.some((u) => normalizeLogin(u.email) === email)) {
+                    users.push({ ...found, passwordHash, createdAt: Date.now() });
+                    saveUsers(users);
+                  }
+                }
+              }
+            } catch (err) {
+              console.warn('Consulta no Firestore falhou no login, usando fallback local:', err);
+              cloudErrorBanner = 'Não foi possível validar na nuvem (erro de rede/permissão). Entrando pelo cache local.';
+            }
+          }
+
+          if (!found) {
+            const localFound = users.find((u) => normalizeLogin(u.email) === email && u.passwordHash === passwordHash);
+            if (localFound) {
+              found = { id: localFound.id, name: localFound.name, email: localFound.email, photoUrl: localFound.photoUrl || '' };
+              if (isCloudActive && db && cloudChecked) {
+                syncUserProfileToCloud({ ...found, passwordHash });
+              }
+            }
+          }
+
+          if (!found) {
+            state.authError = 'E-mail/usuário ou senha incorretos.';
+            return;
+          }
+
+          state.currentUser = found;
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser));
+          subscribeUserRecipes(state.currentUser);
+          state.activeView = 'list';
+          showToast(`Bem-vindo(a) de volta, ${found.name}!`);
+        }
+      } finally {
+        state.authLoading = false;
+        render();
+      }
+    }
+
+    async function handleQuickDemoLogin() {
+      await ensureDemoAccount();
+      const users = getUsers();
+      const demo = users.find((u) => u.email === 'chef@demo.com');
+      if (demo) {
+        state.currentUser = { id: demo.id, name: demo.name, email: demo.email, photoUrl: demo.photoUrl || '' };
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.currentUser));
+        if (isCloudActive && db) {
+          syncUserProfileToCloud({ ...state.currentUser, passwordHash: demo.passwordHash });
+        }
+        subscribeUserRecipes(state.currentUser);
+        state.activeView = 'list';
+        render();
+        showToast('Acesso rápido na Conta Demonstração!');
+      }
+    }
+
+    function handleLogout() {
+      if (recipesUnsubscribe) {
+        recipesUnsubscribe();
+        recipesUnsubscribe = null;
+      }
+      persistRecipesForCurrentUser();
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      state.currentUser = null;
+      state.recipes = [];
+      state.activeView = 'list';
+      state.authError = '';
+      state.authLoading = false;
+      render();
+    }
+
+    // =========================================================================
+    // PESQUISA DE RECEITAS ONLINE + IMPORTAÇÃO AUTOMÁTICA PARA FICHAS
+    // =========================================================================
+    async function searchOnlineRecipes() {
+      const q = (state.onlineSearch.query || '').trim();
+      if (!q) {
+        state.onlineSearch.error = 'Digite o nome de um prato para pesquisar (ex: Pasta, Chicken, Beef, Cake, Risotto).';
+        render();
+        return;
+      }
+
+      state.onlineSearch.loading = true;
+      state.onlineSearch.error = '';
+      state.onlineSearch.searched = true;
+      state.onlineSearch.previewMeal = null;
+      render();
+
+      try {
+        const res = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        state.onlineSearch.results = Array.isArray(data.meals) ? data.meals : [];
+      } catch (err) {
+        console.error('Erro na pesquisa online:', err);
+        state.onlineSearch.error = 'Não foi possível conectar ao catálogo de receitas. Verifique sua internet.';
+        state.onlineSearch.results = [];
+      } finally {
+        state.onlineSearch.loading = false;
+        render();
+      }
+    }
+
+    function parseMeasureToGastroUnit(rawMeasure) {
+      const str = String(rawMeasure || '').trim().toLowerCase();
+      if (!str) return { netQty: 1, unit: 'un' };
+
+      const numMatch = str.match(/(\d+(?:[.,]\d+)?)/);
+      let num = numMatch ? parseFloat(numMatch[1].replace(',', '.')) : 1;
+
+      if (str.includes('1/2')) num = 0.5;
+      else if (str.includes('1/4')) num = 0.25;
+      else if (str.includes('3/4')) num = 0.75;
+
+      if (/\bkg\b/.test(str)) return { netQty: num * 1000, unit: 'g' };
+      if (/\bg\b|gram/.test(str)) return { netQty: num, unit: 'g' };
+      if (/\bml\b/.test(str)) return { netQty: num, unit: 'ml' };
+      if (/\bl\b|liter|litre/.test(str)) return { netQty: num * 1000, unit: 'ml' };
+      if (/cup/.test(str)) return { netQty: Math.round(num * 240), unit: 'ml' };
+      if (/tbsp|tablespoon/.test(str)) return { netQty: Math.round(num * 15), unit: 'ml' };
+      if (/tsp|teaspoon/.test(str)) return { netQty: Math.round(num * 5), unit: 'ml' };
+      if (/oz\b/.test(str)) return { netQty: Math.round(num * 28), unit: 'g' };
+      if (/lb\b/.test(str)) return { netQty: Math.round(num * 454), unit: 'g' };
+
+      return { netQty: num || 1, unit: 'un' };
+    }
+
+    function mapMealCategoryToGastro(apiCategory) {
+      const cat = String(apiCategory || '').toLowerCase();
+      if (cat.includes('dessert')) return 'Sobremesa';
+      if (cat.includes('starter') || cat.includes('side')) return 'Entrada';
+      if (cat.includes('breakfast')) return 'Confeitaria';
+      return 'Prato Principal';
+    }
+
+    async function importOnlineMealToRecipes(mealId) {
+      const meal = state.onlineSearch.results.find((m) => m.idMeal === mealId);
+      if (!meal) return;
+
+      const items = [];
+      for (let i = 1; i <= 20; i++) {
+        const ingName = (meal[`strIngredient${i}`] || '').trim();
+        const ingMeasure = (meal[`strMeasure${i}`] || '').trim();
+        if (ingName) {
+          const parsed = parseMeasureToGastroUnit(ingMeasure);
+          items.push({
+            name: ingMeasure ? `${ingName} (${ingMeasure})` : ingName,
+            netQty: parsed.netQty,
+            unit: parsed.unit,
+            correctionFactor: 1.00,
+            unitCost: 0
+          });
+        }
+      }
+
+      const payload = {
+        name: meal.strMeal,
+        category: mapMealCategoryToGastro(meal.strCategory),
+        photoUrl: meal.strMealThumb || '',
+        yieldAmount: 4,
+        yieldUnit: 'porções',
+        prepTime: 40,
+        items: items.length > 0 ? items : [{ name: 'Ingrediente Principal', netQty: 1, unit: 'un', correctionFactor: 1.00, unitCost: 0 }],
+        instructions: meal.strInstructions || '',
+        notes: `Importada da pesquisa online (${meal.strArea || 'Internacional'} • ${meal.strCategory || 'Geral'}). Informe os preços dos ingredientes na edição.`
+      };
+
+      if (isCloudActive && db && state.currentUser) {
+        try {
+          const userDocId = getUserDocId(state.currentUser.email);
+          const colRef = db.collection('usuarios').doc(userDocId).collection('receitas');
+          const docRef = await withTimeout(
+            colRef.add({
+              ...payload,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }),
+            5000
+          );
+          state.selectedRecipeId = docRef.id;
+          state.detailTargetYield = payload.yieldAmount;
+          state.activeView = 'detail';
+          render();
+          showToast(`"${payload.name}" salva nas suas fichas e sincronizada na nuvem!`);
+          return;
+        } catch (err) {
+          console.warn('Erro ao salvar receita importada na nuvem, salvando localmente:', err);
+        }
+      }
+
+      const newId = 'rec-' + Date.now();
+      state.recipes = [{ ...payload, id: newId }, ...state.recipes];
+      persistRecipesForCurrentUser();
+      state.selectedRecipeId = newId;
+      state.detailTargetYield = payload.yieldAmount;
+      state.activeView = 'detail';
+      render();
+      showToast(`"${payload.name}" salva nas suas fichas técnicas!`);
+    }
+
+    function renderOnlineSearchView() {
+      const os = state.onlineSearch;
+      const quickTags = ['Chicken', 'Beef', 'Pasta', 'Risotto', 'Fish', 'Cake', 'Chocolate', 'Salad'];
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-lg space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase text-amber-400 flex items-center gap-1.5">
+                  <i data-lucide="globe" class="w-4 h-4"></i> Catálogo Online de Receitas
+                </span>
+                <h2 class="text-2xl font-black mt-1">Pesquisar e Importar Receitas</h2>
+                <p class="text-xs text-slate-300 mt-0.5">
+                  Busque pratos e clique em <strong>Salvar nas Fichas</strong> para converter automaticamente ingredientes e modo de preparo para o GastroFicha.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" value="${escapeHtml(os.query)}"
+                  oninput="state.onlineSearch.query = this.value;"
+                  onkeypress="if(event.key === 'Enter') searchOnlineRecipes();"
+                  placeholder="Digite o nome do prato em inglês (ex: Carbonara, Salmon, Brownie)..."
+                  class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+              </div>
+              <button type="button" onclick="searchOnlineRecipes()" ${os.loading ? 'disabled' : ''}
+                class="px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+                <i data-lucide="search" class="w-4 h-4"></i>
+                <span>${os.loading ? 'Buscando...' : 'Pesquisar'}</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <span class="text-[11px] text-slate-400 mr-1">Sugestões rápidas:</span>
+              ${quickTags.map((tag) => `
+                <button type="button" onclick="state.onlineSearch.query = '${tag}'; searchOnlineRecipes();"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+                  ${tag}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${os.error ? `
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
+              ${escapeHtml(os.error)}
+            </div>
+          ` : ''}
+
+          ${os.loading ? `
+            <div class="bg-white rounded-2xl border border-stone-200 p-12 text-center">
+              <p class="text-sm font-semibold text-slate-600">Pesquisando receitas no catálogo...</p>
+            </div>
+          ` : os.searched && os.results.length === 0 && !os.error ? `
+            <div class="bg-white rounded-2xl border border-dashed border-stone-300 p-12 text-center">
+              <h3 class="text-base font-bold text-slate-800">Nenhuma receita encontrada para "${escapeHtml(os.query)}"</h3>
+              <p class="text-xs text-slate-500 mt-1">Tente buscar pelo termo em inglês (ex: "Chicken", "Pasta", "Pie", "Soup").</p>
+            </div>
+          ` : os.results.length > 0 ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${os.results.map((meal) => {
+                let ingCount = 0;
+                for (let i = 1; i <= 20; i++) {
+                  if ((meal[`strIngredient${i}`] || '').trim()) ingCount++;
+                }
+                return `
+                  <div class="bg-white rounded-2xl border border-stone-200 hover:border-amber-400 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between">
+                    <div>
+                      <div class="relative h-44 w-full bg-stone-100 overflow-hidden">
+                        <img src="${escapeHtml(meal.strMealThumb)}" alt="${escapeHtml(meal.strMeal)}" class="h-full w-full object-cover" />
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900/85 text-white">
+                          ${escapeHtml(meal.strCategory || 'Receita')}
+                        </span>
+                        ${meal.strArea ? `
+                          <span class="absolute top-3 right-3 px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-600/90 text-white">
+                            ${escapeHtml(meal.strArea)}
+                          </span>
+                        ` : ''}
+                      </div>
+
+                      <div class="p-5">
+                        <h3 class="text-lg font-bold text-slate-900 line-clamp-2 mb-2">${escapeHtml(meal.strMeal)}</h3>
+                        <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                          <i data-lucide="layers" class="w-3.5 h-3.5 text-amber-600"></i>
+                          <span>${ingCount} ingrediente(s) mapeados automaticamente</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="px-5 py-3.5 bg-stone-50 border-t border-stone-200/80 flex items-center gap-2">
+                      <button type="button" onclick="importOnlineMealToRecipes('${meal.idMeal}')"
+                        class="flex-1 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition">
+                        <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
+                        <span>Salvar nas Fichas</span>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO: TELA DE LOGIN / CADASTRO
+    // =========================================================================
+    function renderAuthScreen() {
+      const isReg = state.authMode === 'register';
+      return `
+        <div class="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
+          <div class="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-12 bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden shadow-2xl">
+            <div class="lg:col-span-6 p-8 sm:p-10 bg-gradient-to-br from-amber-600 to-orange-700 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-6">
+                  <div class="w-12 h-12 rounded-2xl bg-slate-950/20 flex items-center justify-center">
+                    <i data-lucide="chef-hat" class="w-7 h-7 text-white"></i>
+                  </div>
+                  <button type="button" onclick="openDatabaseModal()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-950/30 hover:bg-slate-950/50 text-white border border-white/20 transition">
+                    <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                    <span>${isCloudActive ? 'Nuvem Firebase Ativa' : 'Conectar Banco Nuvem'}</span>
+                  </button>
+                </div>
+                <h1 class="text-3xl font-black tracking-tight">${escapeHtml(APP_CONFIG.appName)}</h1>
+                <p class="text-amber-100 text-sm mt-2 leading-relaxed">
+                  Gestão profissional de fichas técnicas culinárias, Fator de Correção, custo por pessoa e calculadora de materiais por quantidade de convidados.
+                </p>
+
+                <ul class="mt-6 space-y-3 text-sm text-white/95 font-medium">
+                  <li class="flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-200 shrink-0"></i>
+                    <span>Suas receitas ficam salvas na sua conta pessoal</span>
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-200 shrink-0"></i>
+                    <span>Calculadora automática de materiais por número de pessoas</span>
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-200 shrink-0"></i>
+                    <span>Pesquisa online de receitas com salvamento direto nas fichas</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="pt-8 text-xs text-amber-100/80 flex items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  <span>Senhas protegidas (SHA-256)</span>
+                </span>
+                <button type="button" onclick="openLegalModal()" class="underline hover:text-white">Termos & LGPD</button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 p-8 sm:p-10 flex flex-col justify-center">
+              <h2 class="text-2xl font-extrabold mb-1">
+                ${isReg ? 'Criar Conta no GastroFicha' : 'Entrar no Sistema'}
+              </h2>
+              <p class="text-xs text-slate-400 mb-6">
+                ${isReg ? 'Cadastre-se para salvar suas fichas técnicas.' : 'Acesse sua conta para carregar suas fichas técnicas salvas.'}
+              </p>
+
+              ${state.authError ? `
+                <div class="mb-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs">
+                  ${escapeHtml(state.authError)}
+                </div>
+              ` : ''}
+
+              <form onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                ${isReg ? `
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Seu Nome ou Restaurante *</label>
+                    <input id="auth-name" type="text" required placeholder="Ex: Chef Samuel / Bistrô Central"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+                  </div>
+                ` : ''}
+
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1">E-mail ou Usuário *</label>
+                  <input id="auth-email" type="text" required placeholder="seu@email.com"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Senha *</label>
+                  <input id="auth-password" type="password" required placeholder="••••••••"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
+                </div>
+
+                <button type="submit" ${state.authLoading ? 'disabled' : ''} class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-60 text-white font-bold text-sm transition shadow-lg">
+                  ${state.authLoading ? 'Conectando...' : (isReg ? 'Criar Minha Conta' : 'Acessar Minhas Fichas')}
+                </button>
+              </form>
+
+              <div class="mt-5 text-center">
+                <button type="button" onclick="state.authMode = '${isReg ? 'login' : 'register'}'; state.authError = ''; render();"
+                  class="text-xs text-slate-400 hover:text-amber-400 font-semibold">
+                  ${isReg ? 'Já possui uma conta? Fazer login' : 'Ainda não tem conta? Criar cadastro'}
+                </button>
+              </div>
+
+              <div class="mt-6 pt-5 border-t border-slate-800">
+                <button type="button" onclick="handleQuickDemoLogin()"
+                  class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+                  Entrar na Conta Demonstração (chef@demo.com / 123456)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO: LISTA DE RECEITAS
+    // =========================================================================
+    function renderListView() {
+      const q = state.searchQuery.toLowerCase();
+      const filtered = state.recipes.filter((r) => {
+        const matchesText = (r.name || '').toLowerCase().includes(q) || (r.category || '').toLowerCase().includes(q);
+        const matchesCat = state.categoryFilter === 'Todas' || r.category === state.categoryFilter;
+        return matchesText && matchesCat;
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-xs flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" value="${escapeHtml(state.searchQuery)}" oninput="state.searchQuery = this.value; render();"
+                placeholder="Buscar ficha técnica salva pelo nome..."
+                class="w-full pl-10 pr-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40" />
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+              ${['Todas', ...CATEGORIES].map((cat) => `
+                <button onclick="state.categoryFilter = '${cat}'; render();"
+                  class="px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+                    state.categoryFilter === cat ? 'bg-slate-900 text-white' : 'bg-stone-100 text-slate-600 hover:bg-stone-200'
+                  }">
+                  ${cat}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-dashed border-stone-300 p-12 text-center">
+              <i data-lucide="chef-hat" class="w-12 h-12 text-stone-300 mx-auto mb-3"></i>
+              <h3 class="text-lg font-bold text-slate-800">Nenhuma ficha técnica encontrada</h3>
+              <p class="text-sm text-slate-500 max-w-md mx-auto mt-1 mb-5">
+                Cadastre suas receitas ou pesquise no catálogo online para salvar na conta <strong>${escapeHtml(state.currentUser.email)}</strong>.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="openNewRecipeEditor()"
+                  class="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-semibold">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Criar Nova Ficha</span>
+                </button>
+                <button onclick="state.activeView = 'online_search'; render();"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold">
+                  <i data-lucide="globe" class="w-4 h-4 text-amber-400"></i>
+                  <span>Pesquisar Receitas Online</span>
+                </button>
+                <button onclick="handleRestoreExampleRecipe()"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 bg-stone-100 hover:bg-stone-200 text-slate-700 rounded-xl text-sm font-semibold">
+                  <span>Restaurar Receita Exemplo</span>
+                </button>
+              </div>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              ${filtered.map((recipe) => {
+                const calc = calculateRecipeData(recipe);
+                return `
+                  <div class="bg-white rounded-2xl border border-stone-200 hover:border-amber-400 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between group">
+                    <div>
+                      <div onclick="openRecipeDetail('${recipe.id}')" class="relative cursor-pointer overflow-hidden">
+                        ${recipe.photoUrl ? `
+                          <img src="${escapeHtml(recipe.photoUrl)}" alt="${escapeHtml(recipe.name)}"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                            class="h-44 w-full object-cover bg-stone-100 group-hover:scale-105 transition-transform duration-300" />
+                          <div style="display:none;" class="h-44 w-full bg-stone-100 flex-col items-center justify-center text-stone-400 border-b border-stone-200/60">
+                            <i data-lucide="utensils" class="w-8 h-8 mb-1 opacity-50"></i>
+                            <span class="text-[11px] font-medium">Sem foto</span>
+                          </div>
+                        ` : `
+                          <div class="h-44 w-full bg-stone-100 flex flex-col items-center justify-center text-stone-400 border-b border-stone-200/60">
+                            <i data-lucide="utensils" class="w-8 h-8 mb-1 opacity-50"></i>
+                            <span class="text-[11px] font-medium">Sem foto</span>
+                          </div>
+                        `}
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900/85 text-white">
+                          ${escapeHtml(recipe.category)}
+                        </span>
+                      </div>
+
+                      <div class="p-5">
+                        <div class="flex items-center gap-3 text-xs text-slate-500 font-medium mb-1.5">
+                          <span class="flex items-center gap-1">
+                            <i data-lucide="users" class="w-3.5 h-3.5 text-amber-600"></i>
+                            Serve ${recipe.yieldAmount} ${escapeHtml(recipe.yieldUnit || 'porções')}
+                          </span>
+                          ${recipe.prepTime > 0 ? `
+                            <span class="flex items-center gap-1">
+                              <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                              ${recipe.prepTime} min
+                            </span>
+                          ` : ''}
+                        </div>
+
+                        <h3 onclick="openRecipeDetail('${recipe.id}')"
+                          class="text-lg font-bold text-slate-900 group-hover:text-amber-700 cursor-pointer line-clamp-2 mb-4">
+                          ${escapeHtml(recipe.name)}
+                        </h3>
+
+                        <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-stone-50 border border-stone-200/80 text-xs">
+                          <div>
+                            <span class="text-slate-400 block">Gasto / Pessoa</span>
+                            <span class="text-sm font-extrabold text-emerald-700">${formatCurrency(calc.costPerUnit)}</span>
+                          </div>
+                          <div>
+                            <span class="text-slate-400 block">Total Receita</span>
+                            <span class="text-sm font-bold text-slate-800">${formatCurrency(calc.totalBaseCost)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="px-5 py-3 bg-stone-50 border-t border-stone-200/80 flex items-center justify-between gap-2">
+                      <button onclick="openMaterialCalculator('${recipe.id}')"
+                        class="flex-1 py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+                        <i data-lucide="calculator" class="w-3.5 h-3.5 text-amber-400"></i>
+                        <span>Calcular Materiais</span>
+                      </button>
+                      <button onclick="openEditRecipeEditor('${recipe.id}')" title="Editar Ficha"
+                        class="p-2 text-slate-600 hover:text-amber-700 rounded-xl border border-stone-200 bg-white">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                      </button>
+                      <button onclick="confirmDeleteRecipe('${recipe.id}')" title="Excluir Ficha"
+                        class="p-2 text-slate-600 hover:text-rose-600 rounded-xl border border-stone-200 bg-white">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO: CALCULADORA DE MATERIAIS POR PESSOAS
+    // =========================================================================
+    function renderCalculatorView() {
+      if (state.recipes.length === 0) {
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200 p-12 text-center">
+            <h3 class="text-lg font-bold text-slate-800">Nenhuma receita cadastrada para calcular</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-4">Crie uma ficha técnica primeiro para calcular a quantidade de materiais por pessoa.</p>
+            <button onclick="openNewRecipeEditor()" class="px-5 py-2.5 bg-amber-600 text-white rounded-xl text-sm font-semibold">Criar Ficha Técnica</button>
+          </div>
+        `;
+      }
+
+      const selectedRecipe = state.recipes.find((r) => r.id === state.calcRecipeId) || state.recipes[0];
+      state.calcRecipeId = selectedRecipe.id;
+      const people = Math.max(1, Number(state.calcPeopleCount) || 1);
+      const calc = calculateRecipeData(selectedRecipe, people);
+
+      return `
+        <div class="space-y-6">
+          <div class="no-print bg-slate-900 text-white p-6 rounded-2xl shadow-lg grid grid-cols-1 lg:grid-cols-12 gap-5 items-end">
+            <div class="lg:col-span-6">
+              <label class="block text-xs font-bold uppercase text-amber-400 mb-1.5">1. Escolha a Receita</label>
+              <select onchange="state.calcRecipeId = this.value; render();"
+                class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm font-semibold text-white focus:outline-none focus:border-amber-500">
+                ${state.recipes.map((r) => `
+                  <option value="${r.id}" ${r.id === selectedRecipe.id ? 'selected' : ''}>
+                    ${escapeHtml(r.name)} (Base: ${r.yieldAmount} ${escapeHtml(r.yieldUnit || 'porções')})
+                  </option>
+                `).join('')}
+              </select>
+            </div>
+
+            <div class="lg:col-span-6">
+              <label class="block text-xs font-bold uppercase text-amber-400 mb-1.5">2. Quantidade de Pessoas</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="number" min="1" value="${people}"
+                  oninput="state.calcPeopleCount = Math.max(1, Number(this.value) || 1); render();"
+                  class="w-28 px-3 py-2.5 rounded-xl bg-slate-800 border border-amber-500 text-lg font-black text-center text-amber-400" />
+                ${[1, 5, 10, 20, 50, 100].map((n) => `
+                  <button type="button" onclick="state.calcPeopleCount = ${n}; render();"
+                    class="px-3 py-2.5 rounded-xl text-xs font-bold transition ${
+                      people === n ? 'bg-amber-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
+                    }">
+                    ${n} pess.
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="print-sheet bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs">
+            <div class="p-6 bg-stone-50 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span class="text-xs font-bold uppercase text-amber-700">Lista de Materiais Calculada</span>
+                <h2 class="text-2xl font-black text-slate-900">${escapeHtml(selectedRecipe.name)}</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Rendimento original: ${calc.baseYield} ${escapeHtml(selectedRecipe.yieldUnit || 'porções')} • Fator de multiplicação: <strong>${formatNumber(calc.scaleFactor, 2)}x</strong>
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="bg-emerald-600 text-white px-4 py-2.5 rounded-xl">
+                  <span class="text-[11px] uppercase font-bold text-emerald-100 block">Gasto Total (${people} pess.)</span>
+                  <span class="text-xl font-black">${formatCurrency(calc.totalScaledCost)}</span>
+                </div>
+                <div class="bg-white border border-stone-200 px-4 py-2.5 rounded-xl">
+                  <span class="text-[11px] uppercase font-bold text-slate-400 block">Gasto / Pessoa</span>
+                  <span class="text-lg font-extrabold text-slate-800">${formatCurrency(calc.costPerUnit)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-4">
+              <div class="no-print flex flex-wrap justify-end gap-2">
+                <button type="button" onclick="copyShoppingListToClipboard()"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">
+                  <i data-lucide="copy" class="w-4 h-4"></i> Copiar Lista (WhatsApp)
+                </button>
+                <button type="button" onclick="window.print()"
+                  class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white border border-stone-300 hover:bg-stone-50 text-slate-700">
+                  <i data-lucide="printer" class="w-4 h-4"></i> Imprimir Lista
+                </button>
+              </div>
+
+              <div class="overflow-x-auto border border-stone-200 rounded-xl">
+                <table class="w-full text-left text-sm">
+                  <thead>
+                    <tr class="bg-stone-100 border-b border-stone-200 text-xs uppercase text-slate-600">
+                      <th class="py-3 px-4">Ingrediente / Material</th>
+                      <th class="py-3 px-4 text-right">Qtd Líquida (Preparo)</th>
+                      <th class="py-3 px-4 text-center">FC</th>
+                      <th class="py-3 px-4 text-right">Qtd Bruta (Comprar)</th>
+                      <th class="py-3 px-4 text-right">Custo Estimado</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-100">
+                    ${calc.items.map((item) => `
+                      <tr>
+                        <td class="py-3 px-4 font-bold text-slate-800">${escapeHtml(item.name)}</td>
+                        <td class="py-3 px-4 text-right text-slate-600">${formatSmartQty(item.scaledNetQty, item.unit)}</td>
+                        <td class="py-3 px-4 text-center font-bold text-amber-700">${item.fc.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right font-extrabold text-slate-900 bg-amber-50/50">${formatSmartQty(item.scaledGrossQty, item.unit)}</td>
+                        <td class="py-3 px-4 text-right font-bold text-emerald-700">${formatCurrency(item.scaledCost)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                  <tfoot>
+                    <tr class="bg-stone-100 border-t border-stone-200 font-extrabold text-slate-900">
+                      <td colspan="4" class="py-3 px-4 text-right uppercase text-xs">Custo Total Estimado para ${people} pessoa(s):</td>
+                      <td class="py-3 px-4 text-right text-emerald-700 text-base">${formatCurrency(calc.totalScaledCost)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyShoppingListToClipboard() {
+      const selectedRecipe = state.recipes.find((r) => r.id === state.calcRecipeId) || state.recipes[0];
+      if (!selectedRecipe) return;
+      const people = Math.max(1, Number(state.calcPeopleCount) || 1);
+      const calc = calculateRecipeData(selectedRecipe, people);
+
+      const lines = [
+        `*${APP_CONFIG.appName} — Lista de Materiais*`,
+        `Receita: *${selectedRecipe.name}*`,
+        `Quantidade: *${people} pessoa(s)*`,
+        `----------------------------`,
+        ...calc.items.map((item) => `• ${item.name}: *${formatSmartQty(item.scaledGrossQty, item.unit)}* (Líq: ${formatSmartQty(item.scaledNetQty, item.unit)}) — ${formatCurrency(item.scaledCost)}`),
+        `----------------------------`,
+        `Custo Total: *${formatCurrency(calc.totalScaledCost)}* (${formatCurrency(calc.costPerUnit)}/pessoa)`
+      ];
+
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        showToast('Lista copiada! Cole diretamente no WhatsApp.');
+      }).catch(() => {
+        showToast('Não foi possível copiar automaticamente.', 'error');
+      });
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO: EDITOR DE FICHA TÉCNICA
+    // =========================================================================
+    function openNewRecipeEditor() {
+      state.editingRecipeId = null;
+      state.editorDraft = {
+        name: '',
+        category: CATEGORIES[0],
+        photoUrl: '',
+        yieldAmount: 4,
+        yieldUnit: 'porções',
+        prepTime: 30,
+        items: [],
+        instructions: '',
+        notes: '',
+        error: ''
+      };
+      state.activeView = 'editor';
+      render();
+    }
+
+    function openEditRecipeEditor(id) {
+      const r = state.recipes.find((item) => item.id === id);
+      if (!r) return;
+      state.editingRecipeId = id;
+      state.editorDraft = {
+        name: r.name || '',
+        category: r.category || CATEGORIES[0],
+        photoUrl: r.photoUrl || '',
+        yieldAmount: r.yieldAmount || 4,
+        yieldUnit: r.yieldUnit || 'porções',
+        prepTime: r.prepTime || 30,
+        items: JSON.parse(JSON.stringify(r.items || [])),
+        instructions: r.instructions || '',
+        notes: r.notes || '',
+        error: ''
+      };
+      state.activeView = 'editor';
+      render();
+    }
+
+    function handleRecipePhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.editorDraft.photoUrl = e.target.result;
+        render();
+        showToast('Foto da receita carregada!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAddIngredient() {
+      const ingName = (document.getElementById('ing-name').value || '').trim();
+      const net = parseFloat(String(document.getElementById('ing-net').value).replace(',', '.'));
+      const unit = document.getElementById('ing-unit').value;
+      const fc = Math.max(1, parseFloat(String(document.getElementById('ing-fc').value).replace(',', '.')) || 1);
+      const pQty = parseFloat(String(document.getElementById('ing-pkg-qty').value).replace(',', '.')) || 1;
+      const pPrice = parseFloat(String(document.getElementById('ing-pkg-price').value).replace(',', '.')) || 0;
+
+      if (!ingName || isNaN(net) || net <= 0) {
+        state.editorDraft.error = 'Informe o nome do ingrediente e a quantidade líquida.';
+        render();
+        return;
+      }
+
+      state.editorDraft.error = '';
+      state.editorDraft.items.push({
+        name: ingName,
+        netQty: net,
+        unit,
+        correctionFactor: fc,
+        unitCost: pQty > 0 ? pPrice / pQty : 0
+      });
+      render();
+    }
+
+    async function handleSaveRecipe() {
+      const d = state.editorDraft;
+      if (!d.name.trim() || d.items.length === 0) {
+        d.error = 'Preencha o nome da receita e adicione pelo menos 1 ingrediente.';
+        render();
+        return;
+      }
+
+      const payload = {
+        name: d.name.trim(),
+        category: d.category,
+        photoUrl: d.photoUrl.trim(),
+        yieldAmount: Math.max(0.1, Number(d.yieldAmount) || 1),
+        yieldUnit: d.yieldUnit || 'porções',
+        prepTime: Math.max(0, Number(d.prepTime) || 0),
+        items: d.items,
+        instructions: d.instructions,
+        notes: d.notes
+      };
+
+      if (isCloudActive && db && state.currentUser) {
+        try {
+          const userDocId = getUserDocId(state.currentUser.email);
+          const colRef = db.collection('usuarios').doc(userDocId).collection('receitas');
+          if (state.editingRecipeId) {
+            await withTimeout(
+              colRef.doc(state.editingRecipeId).update({
+                ...payload,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }),
+              5000
+            );
+            state.selectedRecipeId = state.editingRecipeId;
+            showToast('Ficha técnica atualizada na nuvem!');
+          } else {
+            const docRef = await withTimeout(
+              colRef.add({
+                ...payload,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }),
+              5000
+            );
+            state.selectedRecipeId = docRef.id;
+            showToast('Ficha técnica salva no Firebase!');
+          }
+          state.detailTargetYield = payload.yieldAmount;
+          state.activeView = 'detail';
+          render();
+          return;
+        } catch (err) {
+          console.warn('Falha ao salvar na nuvem, salvando localmente:', err);
+          showToast('Salvo localmente (verifique regras do Firebase).', 'error');
+        }
+      }
+
+      if (state.editingRecipeId) {
+        state.recipes = state.recipes.map((r) => (r.id === state.editingRecipeId ? { ...payload, id: state.editingRecipeId } : r));
+        state.selectedRecipeId = state.editingRecipeId;
+        showToast('Ficha técnica atualizada e salva na sua conta!');
+      } else {
+        const newId = 'rec-' + Date.now();
+        state.recipes = [{ ...payload, id: newId }, ...state.recipes];
+        state.selectedRecipeId = newId;
+        showToast('Ficha técnica criada e salva na sua conta!');
+      }
+
+      persistRecipesForCurrentUser();
+      state.detailTargetYield = payload.yieldAmount;
+      state.activeView = 'detail';
+      render();
+    }
+
+    function renderEditorView() {
+      const d = state.editorDraft;
+      const liveSummary = calculateRecipeData({ yieldAmount: d.yieldAmount, items: d.items });
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <button onclick="state.activeView = 'list'; render();" class="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1 mb-1">
+                <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Voltar
+              </button>
+              <h2 class="text-2xl font-extrabold text-slate-900">
+                ${state.editingRecipeId ? 'Editar: ' + escapeHtml(d.name) : 'Nova Ficha Técnica'}
+              </h2>
+            </div>
+
+            <button onclick="handleSaveRecipe()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-sm flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>${isCloudActive ? 'Salvar na Nuvem' : 'Salvar na Minha Conta'}</span>
+            </button>
+          </div>
+
+          ${d.error ? `<div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">${escapeHtml(d.error)}</div>` : ''}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-8 space-y-6">
+              <div class="bg-white p-6 rounded-2xl border border-stone-200 space-y-4">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-stone-100 pb-3">
+                  <i data-lucide="file-text" class="w-4 h-4 text-amber-600"></i>
+                  <span>1. Identificação e Rendimento</span>
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                  <div class="md:col-span-8">
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Nome da Receita *</label>
+                    <input type="text" value="${escapeHtml(d.name)}" oninput="state.editorDraft.name = this.value;"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+                  </div>
+                  <div class="md:col-span-4">
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Categoria</label>
+                    <select onchange="state.editorDraft.category = this.value;" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm bg-white">
+                      ${CATEGORIES.map((c) => `<option value="${c}" ${d.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="md:col-span-6">
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Foto do Prato (Link ou Arquivo do Dispositivo)</label>
+                    <div class="space-y-2">
+                      <div class="flex gap-2">
+                        <input type="text" value="${escapeHtml(d.photoUrl.startsWith('data:') ? 'Imagem carregada do dispositivo' : d.photoUrl)}"
+                          oninput="state.editorDraft.photoUrl = this.value;"
+                          placeholder="https://... ou clique em Arquivo"
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+                        <label class="cursor-pointer px-3.5 py-2.5 bg-stone-100 hover:bg-stone-200 border border-stone-300 rounded-xl text-xs font-semibold flex items-center gap-1.5 shrink-0 text-slate-700" title="Enviar imagem do dispositivo">
+                          <i data-lucide="image" class="w-4 h-4 text-amber-600"></i>
+                          <span>Arquivo</span>
+                          <input type="file" accept="image/*" onchange="handleRecipePhotoUpload(event)" class="hidden" />
+                        </label>
+                      </div>
+                      ${d.photoUrl ? `
+                        <div class="flex items-center gap-3 pt-1">
+                          <img src="${escapeHtml(d.photoUrl)}" class="w-14 h-14 object-cover rounded-xl border border-stone-300 shadow-xs" />
+                          <button type="button" onclick="state.editorDraft.photoUrl = ''; render();" class="text-xs text-rose-600 font-semibold hover:underline">Remover foto</button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                  <div class="md:col-span-3">
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Serve (Pessoas) *</label>
+                    <input type="number" step="any" min="0.1" value="${d.yieldAmount}"
+                      oninput="state.editorDraft.yieldAmount = this.value; render();"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-bold" />
+                  </div>
+                  <div class="md:col-span-3">
+                    <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tempo (min)</label>
+                    <input type="number" min="0" value="${d.prepTime}"
+                      oninput="state.editorDraft.prepTime = this.value;"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white p-6 rounded-2xl border border-stone-200 space-y-4">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 border-b border-stone-100 pb-3">
+                  <i data-lucide="layers" class="w-4 h-4 text-amber-600"></i>
+                  <span>2. Ingredientes e Fator de Correção (FC)</span>
+                </h3>
+
+                <div class="bg-stone-50 p-4 rounded-xl border border-stone-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                  <div class="sm:col-span-4">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Ingrediente *</label>
+                    <input id="ing-name" type="text" placeholder="Ex: Peito de Frango" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Qtd Líq. *</label>
+                    <input id="ing-net" type="number" step="any" placeholder="600" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
+                  </div>
+                  <div class="sm:col-span-1">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Un.</label>
+                    <select id="ing-unit" onchange="document.getElementById('ing-pkg-qty').value = (this.value === 'g' || this.value === 'ml') ? '1000' : '1';"
+                      class="w-full px-2 py-2 rounded-xl border border-stone-300 text-sm bg-white">
+                      ${UNITS.map((u) => `<option value="${u.value}">${u.value}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="sm:col-span-1">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">FC</label>
+                    <input id="ing-fc" type="number" step="0.01" min="1" value="1.00" class="w-full px-2 py-2 rounded-xl border border-stone-300 text-sm bg-white text-center font-bold" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Qtd Emb.</label>
+                    <input id="ing-pkg-qty" type="number" step="any" value="1000" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Preço Emb.</label>
+                    <input id="ing-pkg-price" type="number" step="0.01" placeholder="22.90" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm bg-white" />
+                  </div>
+                  <div class="sm:col-span-12 flex justify-end">
+                    <button type="button" onclick="handleAddIngredient()" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold flex items-center gap-1 hover:bg-slate-800">
+                      <i data-lucide="plus" class="w-4 h-4"></i> Incluir Ingrediente
+                    </button>
+                  </div>
+                </div>
+
+                ${d.items.length > 0 ? `
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                      <thead>
+                        <tr class="border-b border-stone-200 text-xs uppercase text-slate-500">
+                          <th class="py-2">Ingrediente</th>
+                          <th class="py-2 text-right">Qtd Líq.</th>
+                          <th class="py-2 text-center">FC</th>
+                          <th class="py-2 text-right">Qtd Bruta</th>
+                          <th class="py-2 text-right">Custo</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-stone-100">
+                        ${d.items.map((item, idx) => {
+                          const fc = Math.max(1, Number(item.correctionFactor) || 1);
+                          const gross = item.netQty * fc;
+                          return `
+                            <tr>
+                              <td class="py-2 font-semibold">${escapeHtml(item.name)}</td>
+                              <td class="py-2 text-right">${formatNumber(item.netQty)} ${escapeHtml(item.unit)}</td>
+                              <td class="py-2 text-center font-bold text-amber-700">${fc.toFixed(2)}</td>
+                              <td class="py-2 text-right font-bold">${formatNumber(gross)} ${escapeHtml(item.unit)}</td>
+                              <td class="py-2 text-right font-bold text-emerald-700">${formatCurrency(gross * item.unitCost)}</td>
+                              <td class="py-2 text-right">
+                                <button type="button" onclick="state.editorDraft.items.splice(${idx}, 1); render();" class="text-rose-500 p-1 hover:text-rose-700">
+                                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                              </td>
+                            </tr>
+                          `;
+                        }).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="bg-white p-6 rounded-2xl border border-stone-200 space-y-4">
+                <h3 class="text-base font-bold text-slate-900">3. Modo de Preparo</h3>
+                <textarea rows="4" oninput="state.editorDraft.instructions = this.value;"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm">${escapeHtml(d.instructions)}</textarea>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 lg:sticky lg:top-24">
+              <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-lg space-y-4">
+                <span class="text-xs font-bold uppercase text-amber-400 flex items-center gap-1.5">
+                  <i data-lucide="calculator" class="w-4 h-4"></i> Resumo de Custo
+                </span>
+                <div class="bg-emerald-600 p-4 rounded-xl">
+                  <span class="text-xs uppercase text-emerald-100 block">Gasto por Pessoa</span>
+                  <span class="text-3xl font-black block mt-1">${formatCurrency(liveSummary.costPerUnit)}</span>
+                  <span class="text-xs text-emerald-100 mt-1 block">Total (${d.yieldAmount} pessoas): ${formatCurrency(liveSummary.totalBaseCost)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO: DETALHE DA FICHA TÉCNICA
+    // =========================================================================
+    function openRecipeDetail(id) {
+      const r = state.recipes.find((item) => item.id === id);
+      if (!r) return;
+      state.selectedRecipeId = id;
+      state.detailTargetYield = r.yieldAmount || 4;
+      state.activeView = 'detail';
+      render();
+    }
+
+    function openMaterialCalculator(id) {
+      state.calcRecipeId = id;
+      state.activeView = 'calculator';
+      render();
+    }
+
+    function confirmDeleteRecipe(id) {
+      const recipe = state.recipes.find((r) => r.id === id);
+      if (!recipe) return;
+      openConfirmModal('Excluir Ficha Técnica', `Deseja excluir permanentemente "${recipe.name}"?`, async () => {
+        if (isCloudActive && db && state.currentUser) {
+          try {
+            const userDocId = getUserDocId(state.currentUser.email);
+            await withTimeout(db.collection('usuarios').doc(userDocId).collection('receitas').doc(id).delete(), 4000);
+          } catch {
+            console.warn('Exclusão na nuvem falhou, removendo localmente.');
+          }
+        }
+
+        state.recipes = state.recipes.filter((r) => r.id !== id);
+        persistRecipesForCurrentUser();
+        if (state.selectedRecipeId === id) state.activeView = 'list';
+        render();
+        showToast('Ficha técnica excluída.');
+      });
+    }
+
+    async function handleRestoreExampleRecipe() {
+      const example = JSON.parse(JSON.stringify(INITIAL_DEMO_RECIPES[0]));
+      if (isCloudActive && db && state.currentUser) {
+        try {
+          delete example.id;
+          const userDocId = getUserDocId(state.currentUser.email);
+          await withTimeout(
+            db.collection('usuarios').doc(userDocId).collection('receitas').add({
+              ...example,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }),
+            4000
+          );
+          showToast('Receita exemplo salva no Firebase!');
+          return;
+        } catch {}
+      }
+
+      example.id = 'demo-' + Date.now();
+      state.recipes = [example, ...state.recipes];
+      persistRecipesForCurrentUser();
+      render();
+      showToast('Receita exemplo restaurada na sua conta!');
+    }
+
+    function renderDetailView() {
+      const recipe = state.recipes.find((r) => r.id === state.selectedRecipeId);
+      if (!recipe) {
+        state.activeView = 'list';
+        return renderListView();
+      }
+      const calc = calculateRecipeData(recipe, state.detailTargetYield);
+
+      return `
+        <div class="space-y-6">
+          <div class="no-print flex flex-wrap items-center justify-between gap-3">
+            <button onclick="state.activeView = 'list'; render();" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-stone-200 hover:bg-stone-50">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar
+            </button>
+            <div class="flex gap-2">
+              <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-stone-300 hover:bg-stone-50">
+                <i data-lucide="printer" class="w-4 h-4"></i> Imprimir
+              </button>
+              <button onclick="openEditRecipeEditor('${recipe.id}')" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700">
+                <i data-lucide="edit-3" class="w-4 h-4"></i> Editar / Precificar
+              </button>
+              <button onclick="confirmDeleteRecipe('${recipe.id}')" class="p-2 rounded-xl text-rose-600 bg-white border border-stone-200 hover:bg-rose-50">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="no-print bg-slate-900 text-white p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-base font-bold text-amber-400">Simulador de Produção por Pessoas</h3>
+              <p class="text-xs text-slate-300">Informe quantas pessoas deseja servir para recalcular quantidades e gasto total.</p>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-800 p-2.5 rounded-xl border border-slate-700">
+              <span class="text-xs font-semibold text-slate-300">Pessoas:</span>
+              <input type="number" min="1" value="${state.detailTargetYield}"
+                oninput="state.detailTargetYield = Math.max(1, Number(this.value) || 1); render();"
+                class="w-20 text-center py-1 rounded-lg bg-slate-900 border border-slate-600 text-base font-extrabold text-amber-400" />
+              ${[1, 10, 20, 50].map((n) => `
+                <button type="button" onclick="state.detailTargetYield = ${n}; render();" class="px-2.5 py-1 rounded-lg text-xs bg-slate-700 hover:bg-slate-600">
+                  ${n}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="print-sheet bg-white rounded-2xl border border-stone-200 overflow-hidden">
+            <div class="p-6 border-b border-stone-200 bg-stone-50 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              <div class="md:col-span-4">
+                ${recipe.photoUrl ? `
+                  <img src="${escapeHtml(recipe.photoUrl)}" alt="${escapeHtml(recipe.name)}" class="h-44 w-full object-cover rounded-2xl border border-stone-200" />
+                ` : `
+                  <div class="h-44 w-full bg-stone-100 rounded-2xl border border-stone-200 flex flex-col items-center justify-center text-stone-400">
+                    <i data-lucide="utensils" class="w-8 h-8 mb-1 opacity-50"></i>
+                    <span class="text-xs">Sem foto</span>
+                  </div>
+                `}
+              </div>
+              <div class="md:col-span-8 space-y-4">
+                <div>
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-bold uppercase bg-amber-100 text-amber-900">${escapeHtml(recipe.category)}</span>
+                  <h1 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">${escapeHtml(recipe.name)}</h1>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                  <div class="bg-white p-3 rounded-xl border border-stone-200">
+                    <span class="text-[11px] uppercase font-bold text-slate-400 block">Serve</span>
+                    <span class="text-base font-extrabold">${calc.desiredYield} pessoas</span>
+                  </div>
+                  <div class="bg-emerald-600 text-white p-3 rounded-xl">
+                    <span class="text-[11px] uppercase font-bold text-emerald-100 block">Gasto / Pessoa</span>
+                    <span class="text-lg font-black">${formatCurrency(calc.costPerUnit)}</span>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-stone-200">
+                    <span class="text-[11px] uppercase font-bold text-slate-400 block">Total (${calc.desiredYield} pess.)</span>
+                    <span class="text-base font-black">${formatCurrency(calc.totalScaledCost)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-6">
+              <div class="overflow-x-auto border border-stone-200 rounded-xl">
+                <table class="w-full text-left text-sm">
+                  <thead>
+                    <tr class="bg-stone-100 border-b border-stone-200 text-xs uppercase text-slate-600">
+                      <th class="py-3 px-4">Ingrediente</th>
+                      <th class="py-3 px-4 text-right">Qtd Líquida</th>
+                      <th class="py-3 px-4 text-center">FC</th>
+                      <th class="py-3 px-4 text-right">Qtd Bruta</th>
+                      <th class="py-3 px-4 text-right">Gasto Total</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-stone-100">
+                    ${calc.items.map((item) => `
+                      <tr>
+                        <td class="py-3 px-4 font-semibold">${escapeHtml(item.name)}</td>
+                        <td class="py-3 px-4 text-right">${formatSmartQty(item.scaledNetQty, item.unit)}</td>
+                        <td class="py-3 px-4 text-center font-bold text-amber-800">${item.fc.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right font-extrabold">${formatSmartQty(item.scaledGrossQty, item.unit)}</td>
+                        <td class="py-3 px-4 text-right font-bold text-emerald-700">${formatCurrency(item.scaledCost)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              ${recipe.instructions ? `
+                <div>
+                  <h3 class="text-sm font-extrabold uppercase text-slate-700 mb-2">Modo de Preparo</h3>
+                  <div class="bg-stone-50 p-4 rounded-xl border border-stone-200 text-sm whitespace-pre-line">${escapeHtml(recipe.instructions)}</div>
+                </div>
+              ` : ''}
+
+              ${recipe.notes ? `
+                <div>
+                  <h3 class="text-sm font-extrabold uppercase text-slate-700 mb-2">Observações</h3>
+                  <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-200/80 text-xs text-slate-700">${escapeHtml(recipe.notes)}</div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // BACKUP EXPORTAR / IMPORTAR JSON
+    // =========================================================================
+    function handleExportBackup() {
+      const payload = {
+        app: APP_CONFIG.appName,
+        owner: state.currentUser.email,
+        exportedAt: new Date().toISOString(),
+        recipes: state.recipes
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gastroficha_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exportado!');
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedList = Array.isArray(parsed) ? parsed : parsed.recipes;
+          if (!Array.isArray(importedList)) throw new Error('Formato inválido');
+
+          if (isCloudActive && db && state.currentUser) {
+            try {
+              const userDocId = getUserDocId(state.currentUser.email);
+              const colRef = db.collection('usuarios').doc(userDocId).collection('receitas');
+              for (const r of importedList) {
+                const { id, ...data } = r;
+                await withTimeout(
+                  colRef.add({
+                    ...data,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                  }),
+                  4000
+                );
+              }
+              showToast(`${importedList.length} ficha(s) enviada(s) para o Firebase!`);
+              return;
+            } catch {}
+          }
+
+          const normalized = importedList.map((r, idx) => ({
+            ...r,
+            id: r.id || 'imp-' + Date.now() + '-' + idx
+          }));
+          state.recipes = [...normalized, ...state.recipes];
+          persistRecipesForCurrentUser();
+          render();
+          showToast(`${normalized.length} ficha(s) importada(s) e salva(s) na sua conta!`);
+        } catch {
+          showToast('Arquivo JSON inválido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // RENDER PRINCIPAL
+    // =========================================================================
+    function render() {
+      const root = document.getElementById('app');
+      if (!state.currentUser) {
+        root.innerHTML = renderAuthScreen();
+        lucide.createIcons();
+        return;
+      }
+
+      let mainContent = '';
+      if (state.activeView === 'list') mainContent = renderListView();
+      else if (state.activeView === 'editor') mainContent = renderEditorView();
+      else if (state.activeView === 'detail') mainContent = renderDetailView();
+      else if (state.activeView === 'calculator') mainContent = renderCalculatorView();
+      else if (state.activeView === 'online_search') mainContent = renderOnlineSearchView();
+
+      root.innerHTML = `
+        <header class="no-print sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-md">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div onclick="openProfileModal()" class="cursor-pointer relative group" title="Clique para alterar sua foto de perfil">
+                ${state.currentUser.photoUrl ? `
+                  <img src="${escapeHtml(state.currentUser.photoUrl)}" class="w-10 h-10 rounded-xl object-cover border-2 border-amber-500 shadow-lg" />
+                ` : `
+                  <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg">
+                    <i data-lucide="chef-hat" class="w-6 h-6 text-white"></i>
+                  </div>
+                `}
+                <div class="absolute inset-0 rounded-xl bg-black/45 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                </div>
+              </div>
+
+              <div onclick="state.activeView = 'list'; render();" class="cursor-pointer">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h1 class="text-lg font-extrabold tracking-tight">${escapeHtml(APP_CONFIG.appName)}</h1>
+                  <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                    isCloudActive
+                      ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
+                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                  }">
+                    <i data-lucide="${isCloudActive ? 'cloud' : 'check-circle-2'}" class="w-3 h-3"></i>
+                    ${isCloudActive ? 'Nuvem Firebase' : 'Local'} (${escapeHtml(state.currentUser.name)})${state.lastSavedAt ? ' • ' + state.lastSavedAt : ''}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-400 truncate max-w-xs">${escapeHtml(state.currentUser.email)}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="state.activeView = 'list'; render();"
+                class="px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 ${
+                  state.activeView === 'list' || state.activeView === 'detail'
+                    ? 'bg-slate-800 text-amber-400 border border-slate-700'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }">
+                <i data-lucide="utensils" class="w-4 h-4"></i>
+                <span>Receitas (${state.recipes.length})</span>
+              </button>
+
+              <button onclick="state.activeView = 'online_search'; render();"
+                class="px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 ${
+                  state.activeView === 'online_search'
+                    ? 'bg-slate-800 text-amber-400 border border-slate-700'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }">
+                <i data-lucide="globe" class="w-4 h-4 text-sky-400"></i>
+                <span>Pesquisar Receitas</span>
+              </button>
+
+              <button onclick="state.activeView = 'calculator'; render();"
+                class="px-3.5 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1.5 ${
+                  state.activeView === 'calculator'
+                    ? 'bg-slate-800 text-amber-400 border border-slate-700'
+                    : 'text-slate-300 hover:bg-slate-800'
+                }">
+                <i data-lucide="calculator" class="w-4 h-4"></i>
+                <span>Calculadora de Materiais</span>
+              </button>
+
+              <button onclick="openNewRecipeEditor()"
+                class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white shadow-sm transition flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Nova Ficha</span>
+              </button>
+
+              <button onclick="openDatabaseModal()" title="Conectar Banco de Dados na Nuvem (Firebase)"
+                class="px-3 py-2 rounded-xl text-xs font-semibold text-sky-300 hover:text-white hover:bg-slate-800 border border-slate-700/80 transition flex items-center gap-1">
+                <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                <span>Banco Nuvem</span>
+              </button>
+
+              <button onclick="openProfileModal()" title="Perfil e Foto do Usuário"
+                class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/80 transition flex items-center gap-1">
+                <i data-lucide="user" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>Perfil</span>
+              </button>
+
+              <button onclick="handleExportBackup()" title="Exportar Backup JSON"
+                class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/80 transition flex items-center gap-1">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Exportar</span>
+              </button>
+
+              <label title="Importar Backup JSON"
+                class="cursor-pointer px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/80 transition flex items-center gap-1">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Importar</span>
+                <input type="file" accept=".json" onchange="handleImportBackup(event)" class="hidden" />
+              </label>
+
+              <button onclick="handleLogout()" title="Sair da conta"
+                class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-700/80 transition">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        ${cloudErrorBanner ? `
+          <div class="no-print bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-900 flex items-center justify-between gap-3">
+            <span class="font-medium">${escapeHtml(cloudErrorBanner)}</span>
+            <button onclick="cloudErrorBanner = ''; render();" class="font-bold underline">Fechar</button>
+          </div>
+        ` : ''}
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+          ${mainContent}
+        </main>
+
+        <footer class="no-print bg-white border-t border-stone-200 mt-10">
+          <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>
+              © ${new Date().getFullYear()} ${escapeHtml(APP_CONFIG.appName)} — Desenvolvido por ${escapeHtml(APP_CONFIG.companyName)}. Todos os direitos reservados.
+            </span>
+            <button type="button" onclick="openLegalModal()" class="text-amber-700 font-semibold hover:underline">
+              Termos de Uso & Privacidade (LGPD)
+            </button>
+          </div>
+        </footer>
+      `;
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    (async function init() {
+      initFirebaseConnection();
+      await ensureDemoAccount();
+      try {
+        const savedSession = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (savedSession) {
+          const parsedUser = JSON.parse(savedSession);
+          if (parsedUser && parsedUser.email) {
+            state.currentUser = parsedUser;
+            subscribeUserRecipes(parsedUser);
+          }
+        }
+      } catch {
+        localStorage.removeItem(SESSION_STORAGE_KEY);
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

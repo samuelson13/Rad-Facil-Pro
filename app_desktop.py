@@ -11,7 +11,7 @@ def get_resource_path(relative_path):
 def get_storage_dir():
     """Garante armazenamento persistente de localStorage e cookies na pasta AppData do Windows."""
     base_dir = os.environ.get('LOCALAPPDATA') or os.path.expanduser('~')
-    storage_path = os.path.join(base_dir, 'gerador_de_rad_e_m_coronel_camilo_gomes_de_ara_jo_Dados')
+    storage_path = os.path.join(base_dir, 'indexhtml_Dados')
     os.makedirs(storage_path, exist_ok=True)
     return storage_path
 
